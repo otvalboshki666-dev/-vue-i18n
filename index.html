@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер привычек | Habit Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://unpkg.com/vue-i18n@9/dist/vue-i18n.global.js"></script>
+</head>
+<body>
+    <div id="app">
+
+        <header class="header">
+            <h1>{{ $t('appTitle') }}</h1>
+            <div class="language-switcher">
+                <button 
+                    @click="changeLanguage('ru')" 
+                    :class="{active: currentLocale === 'ru'}"
+                >
+                    🇷🇺 Русский
+                </button>
+                <button 
+                    @click="changeLanguage('en')" 
+                    :class="{active: currentLocale === 'en'}"
+                >
+                    🇬🇧 English
+                </button>
+            </div>
+        </header>
+
+        <div class="add-habit-form">
+            <input 
+                type="text" 
+                v-model="newHabitName" 
+                :placeholder="$t('addHabitPlaceholder')"
+                @keyup.enter="addHabit"
+            >
+            <select v-model="newHabitCategory">
+                <option value="health">{{ $t('categories.health') }}</option>
+                <option value="sport">{{ $t('categories.sport') }}</option>
+                <option value="education">{{ $t('categories.education') }}</option>
+                <option value="productivity">{{ $t('categories.productivity') }}</option>
+                <option value="other">{{ $t('categories.other') }}</option>
+            </select>
+            <button @click="addHabit" class="btn-add">
+                <i class="fas fa-plus"></i> {{ $t('addHabitButton') }}
+            </button>
+        </div>
+
+        <div class="filters-stats">
+            <div class="filters">
+                <button 
+                    @click="setFilter('all')" 
+                    :class="{active: filter === 'all'}"
+                >
+                    {{ $t('filters.all') }}
+                </button>
+                <button 
+                    @click="setFilter('active')" 
+                    :class="{active: filter === 'active'}"
+                >
+                    {{ $t('filters.active') }}
+                </button>
+                <button 
+                    @click="setFilter('completed')" 
+                    :class="{active: filter === 'completed'}"
+                >
+                    {{ $t('filters.completed') }}
+                </button>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">{{ $t('stats.total') }}:</span>
+                    <span class="stat-value">{{ habits.length }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">{{ $t('stats.completed') }}:</span>
+                    <span class="stat-value">{{ completedHabitsCount }}</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">{{ $t('stats.streak') }}:</span>
+                    <span class="stat-value">{{ longestStreak }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="habits-container">
+            <div v-if="filteredHabits.length === 0" class="empty-state">
+                <i class="fas fa-clipboard-list"></i>
+                <h3>{{ $t('emptyState.title') }}</h3>
+                <p>{{ $t('emptyState.message') }}</p>
+            </div>
+            
+            <div v-for="habit in filteredHabits" :key="habit.id" class="habit-card" :class="habit.category">
+                <div class="habit-header">
+                    <h3>{{ habit.name }}</h3>
+                    <span class="habit-category">{{ $t(`categories.${habit.category}`) }}</span>
+                </div>
+                
+                <div class="habit-streak">
+                    <i class="fas fa-fire"></i>
+                    <span>{{ $t('streak') }}: {{ habit.streak }} {{ $t('days') }}</span>
+                </div>
+                
+                <div class="habit-tracker">
+                    <div class="weekdays">
+                        <div 
+                            v-for="(day, index) in weekDays" 
+                            :key="index" 
+                            class="day"
+                            :class="{ 
+                                'active': habit.completedDays.includes(index),
+                                'today': index === currentDay
+                            }"
+                            @click="toggleHabitDay(habit, index)"
+                        >
+                            <div class="day-name">{{ $t(`weekdays.short.${day}`) }}</div>
+                            <div class="day-circle">
+                                <i v-if="habit.completedDays.includes(index)" class="fas fa-check"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="habit-actions">
+                    <button 
+                        @click="completeToday(habit)" 
+                        class="btn-complete"
+                        :disabled="habit.completedDays.includes(currentDay)"
+                    >
+                        <i class="fas fa-check-circle"></i> {{ $t('completeToday') }}
+                    </button>
+                    <button @click="deleteHabit(habit.id)" class="btn-delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
